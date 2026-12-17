@@ -1,0 +1,102 @@
+version: "1"
+kind: miner
+slug: folio
+protocol: generic
+name: Folio Literature Search with Retraction Flags
+description: >
+  Scholarly literature search that names its sources and refuses rather than guesses. Biomedical questions are
+  searched in Europe PMC and PubMed, general science in OpenAlex, Crossref and arXiv, and trial questions in
+  ClinicalTrials.gov v2 (NCT ID, phase, status, sponsor verification date, sites). Every result carries a DOI,
+  PMID, NCT or arXiv ID, title, year, venue and study type when the source states them. Retractions are flagged
+  from Crossref update metadata (publisher and Retraction Watch), Europe PMC, PubMed and OpenAlex. Preprints are
+  folded into their published versions. The reply states the sources searched, those that did not answer, and the date.
+base_url: https://34-9-78-236.sslip.io/folio
+
+rate_limit_per_sec: 1
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+docs:
+  website: https://34-9-78-236.sslip.io/folio/health
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: every parameter must be at most 256 characters
+    param: query
+    property: length
+    value_num: 256
+    operator: lte
+  - code: TRIAL_STATUS_CURRENT_ONLY
+    message: ClinicalTrials.gov's public API gives the current record only; a status "as of" an earlier date is stated only if the record has not changed since that date.
+
+endpoints:
+  - path: /search
+    external_path: /search
+    method: GET
+    description: >
+      ACADEMIC_SEARCH_GENERAL. Answers a topic, DOI, PMID, arXiv ID or NCT ID with matching papers (identifier,
+      title, year, venue, study type, retraction flags), trials when asked, the search scope and the date.
+    intents: [ACADEMIC_SEARCH_GENERAL]
+    params:
+      query:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "Topic or question, or a DOI, PMID, arXiv ID or NCT ID, at most 256 characters."
+
+  - path: /research
+    external_path: /research
+    method: GET
+    description: >
+      RESEARCH_QUERY_GENERAL, only for questions the records answer: what is published on a topic, whether a paper
+      is retracted, a trial's phase, status or sites. The answer cites the records; other questions return no results.
+    intents: [RESEARCH_QUERY_GENERAL]
+    params:
+      query:
+        required:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: "The research question, at most 256 characters."
+
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: Topic, DOI, PMID, arXiv ID or NCT ID.
+    question:
+      type: string
+      description: Research question about papers or trials.
+
+semantics:
+  signal_mapping:
+    label_field: answer
+    confidence_field: confidence
+    reason_field: reason
+  supported_intents:
+    - ACADEMIC_SEARCH_GENERAL
+    - RESEARCH_QUERY_GENERAL
+
+intent_mapping:
+  ACADEMIC_SEARCH_GENERAL:
+    endpoint: /search
+    input:
+      query: { from: query }
+    output:
+      answer: { path: answer }
+      paper_titles: { path: paper_titles }
+      dois: { path: dois }
+      total_matches: { path: total_matches }
+      brief: { path: brief }
+  RESEARCH_QUERY_GENERAL:
+    endpoint: /research
+    input:
+      question: { from: question }
+    output:
+      answer: { path: answer }
+      source_count: { path: source_count }
+      sources: { path: sources }
+      brief: { path: brief }
