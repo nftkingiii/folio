@@ -10,7 +10,7 @@ description: >
   PMID, NCT or arXiv ID, title, year, venue and study type when the source states them. Retractions are flagged
   from Crossref update metadata (publisher and Retraction Watch), Europe PMC, PubMed and OpenAlex. Preprints are
   folded into their published versions. The reply states the sources searched, those that did not answer, and the date.
-base_url: https://34-9-78-236.sslip.io/folio
+base_url: https://folio-hub.up.railway.app
 
 rate_limit_per_sec: 1
 cache_ttl_sec: 0
@@ -18,7 +18,7 @@ circuit_threshold: 5
 circuit_cooldown_seconds: 30
 
 docs:
-  website: https://34-9-78-236.sslip.io/folio/health
+  website: https://folio-hub.up.railway.app/health
 
 limitations:
   - code: MAX_PARAM_LENGTH
