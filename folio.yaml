@@ -71,6 +71,55 @@ input_schema:
       type: string
       description: Research question about papers or trials.
 
+output_schema:
+  type: object
+  description: Fields depend on the endpoint called; a field that does not apply is left out.
+  properties:
+    query:
+      type: string
+    mode:
+      type: string
+    searched_on:
+      type: string
+    scope:
+      type: string
+    sources_searched:
+      type: array
+    sources_failed:
+      type: array
+    year_window:
+      description: null when not available
+    total_matches:
+      type: number
+    total_matches_counts:
+      type: string
+    returned:
+      type: number
+    paper_titles:
+      type: array
+    dois:
+      type: array
+    results:
+      type: array
+    retracted_count:
+      type: number
+    preprints_merged:
+      type: number
+    answer:
+      type: string
+    confidence:
+      type: number
+    reason:
+      type: string
+    brief:
+      type: string
+    question:
+      type: string
+    source_count:
+      type: number
+    sources:
+      type: array
+
 semantics:
   signal_mapping:
     label_field: answer
