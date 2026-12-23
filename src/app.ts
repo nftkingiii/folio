@@ -29,7 +29,7 @@ export function createApp(ctx: Ctx = defaultCtx()) {
     const route = routes[path];
     if (!route) return { status: 404, body: { error: "not_found" } };
     for (const v of query.values()) {
-      if (v.length > 256) return { status: 400, body: { error: "param_too_long", max: 256 } };
+      if (v.length > 2000) return { status: 400, body: { error: "param_too_long", max: 2000 } };
     }
     try {
       // a source can drop out briefly; one retry before refusing for want of any answering source

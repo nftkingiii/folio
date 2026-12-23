@@ -146,7 +146,7 @@ test("refusals: empty query, too-vague query, long parameter, unknown path", asy
   const app = createApp(ctxFor(async () => { throw new TypeError("no network"); }, Date.UTC(2026, 11, 17)));
   assert.equal((await app("/search", new URLSearchParams({ query: "  " }))).body.error, "missing_query");
   assert.equal((await app("/search", new URLSearchParams({ query: "the of and" }))).body.error, "query_too_vague");
-  assert.equal((await app("/search", new URLSearchParams({ query: "x".repeat(300) }))).body.error, "param_too_long");
+  assert.equal((await app("/search", new URLSearchParams({ query: "x".repeat(2100) }))).body.error, "param_too_long");
   assert.equal((await app("/nope", new URLSearchParams())).status, 404);
   const down = await app("/search", new URLSearchParams({ query: "graphene batteries" }));
   assert.equal(down.status, 503);
@@ -185,4 +185,9 @@ test("source parsers: Crossref retraction metadata, arXiv entries, trial contact
 test("request log line carries route, query, status and no headers", () => {
   const line = requestLine({ at: new Date(0), route: "/search", query: new URLSearchParams({ query: "x" }), status: 200, ms: 3.4, ip: "1.2.3.4" });
   assert.match(line, /^req \{"ts":"1970-01-01T00:00:00.000Z","route":"\/search","query":\{"query":"x"\},"status":200/);
+});
+
+test("a DOI wrapped in markdown or quotes is read without the wrapping", () => {
+  for (const q of ["What does `10.1093/ajrccm/aamag105` report?", "Summarise 10.1093/ajrccm/aamag105`", "*10.1093/ajrccm/aamag105*"])
+    assert.equal(parseQuery(q, Date.parse("2026-12-23")).doi, "10.1093/ajrccm/aamag105");
 });

@@ -100,5 +100,5 @@ export const cleanTitle = (t: unknown): string =>
 export const normDoi = (d: unknown): string | undefined => {
   if (typeof d !== "string" || !d) return undefined;
   const m = /10\.\d{4,9}\/\S+/i.exec(d.trim());
-  return m ? m[0].replace(/[.,;?!]+$/, "").toLowerCase() : undefined;
+  return m ? m[0].replace(/[.,;?!`'*\]}]+$/, "").toLowerCase() : undefined;
 };

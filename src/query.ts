@@ -70,7 +70,7 @@ export function parseQuery(input: string, nowMs: number): Parsed {
 
   const doi = /\b(10\.\d{4,9}\/[^\s"<>]+)/i.exec(text);
   if (doi) {
-    out.doi = doi[1]!.replace(/[.,;:?!]+$/, "").replace(/\)$/, (m) => (doi[1]!.includes("(") ? m : "")).toLowerCase();
+    out.doi = doi[1]!.replace(/[.,;:?!`'*\]}]+$/, "").replace(/\)$/, (m) => (doi[1]!.includes("(") ? m : "")).toLowerCase();
     text = text.replace(doi[0], " ");
   }
   const pmid = /\bPMID\s*[:#]?\s*(\d{1,9})\b/i.exec(text) ?? /pubmed\.ncbi\.nlm\.nih\.gov\/(\d{1,9})/i.exec(text);
